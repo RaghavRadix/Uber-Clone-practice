@@ -5,6 +5,8 @@ import 'remixicon/fonts/remixicon.css'
 import LocationSearchPanel from '../components/LocationSearchPanel'
 import VehiclePanel from '../components/VehiclePanel'
 import ConfirmRide from '../components/ConfirmRide'
+import LookingForDriver from '../components/LookingForDriver'
+import WaitingForDriver from '../components/WaitingForDriver'
 
 const Home = () => {
 
@@ -15,11 +17,27 @@ const Home = () => {
   const panelRef = useRef(null)
   const panelCloseRef = useRef(null)
   const confirmRidePanelRef = useRef(null)
+  const vehicleFoundRef = useRef(null)
+  const waitingForDriverRef = useRef(null)
   const [vehiclePanel, setVehiclePanel] = useState(false)
   const [confirmRidePanel, setConfirmRidePanel] = useState(false)
+  const [vehicleFound, setVehicleFound] = useState(false)
+  const [waitingForDriver, setWaitingForDriver] = useState(false)
 
   const submitHandler = (e) => {
     e.preventDefault();
+  }
+
+  const handlePickupChange = (e) => {
+    setPickup(e.target.value
+      try {
+        const response = await axios.get(`${import.meta.env.VITE_BASE_URL}/m`);
+      }
+    );
+  }
+
+  const handleDestinationChange = (e) => {
+    setDestination(e.target.value);
   }
 
   useGSAP(function() {
@@ -67,6 +85,30 @@ const Home = () => {
       })
     }
   }, [confirmRidePanel])
+
+  useGSAP(function() {
+    if(vehicleFound) {
+      gsap.to(vehicleFoundRef.current, {
+        transform: 'translateY(0)',
+      })
+    } else {
+      gsap.to(vehicleFoundRef.current, {
+        transform: 'translateY(100%)',
+      })
+    }
+  }, [vehicleFound])
+
+  useGSAP(function() {
+    if(waitingForDriver) {
+      gsap.to(waitingForDriverRef.current, {
+        transform: 'translateY(0)',
+      })
+    } else {
+      gsap.to(waitingForDriverRef.current, {
+        transform: 'translateY(100%)',
+      })
+    }
+  }, [waitingForDriver])
 
   return (
     <div className='h-screen relative overflow-hidden'>
@@ -116,7 +158,13 @@ const Home = () => {
        <VehiclePanel setConfirmRidePanel={setConfirmRidePanel} setVehiclePanel={setVehiclePanel}/>
       </div>
       <div ref={confirmRidePanelRef} className='fixed w-full z-10 bottom-0 translate-y-full px-3 bg-white py-6 pt-12'>
-       <ConfirmRide/>
+       <ConfirmRide setConfirmRidePanel={setConfirmRidePanel} setVehicleFound={setVehicleFound}/>
+      </div>
+      <div ref={vehicleFoundRef} className='fixed w-full z-10 bottom-0 translate-y-full px-3 bg-white py-6 pt-12'>
+       <LookingForDriver setVehicleFound={setVehicleFound}/>
+      </div>
+      <div ref={waitingForDriverRef} className='fixed w-full z-10 bottom-0 px-3 bg-white py-6 pt-12'>
+       <WaitingForDriver waitingForDriver={waitingForDriver} />
       </div>
     </div>
   )
